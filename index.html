@@ -1,0 +1,1165 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gestion des Activités Scolaires</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.6.0/jspdf.plugin.autotable.min.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#f5f5f3;--surface:#fff;--surface2:#f1f0ea;--border:#e0dfd8;--border2:#cccbc4;
+  --text:#1a1a18;--text2:#6b6b67;--text3:#9a9a96;
+  --blue:#185FA5;--blue-bg:#E6F1FB;--blue-text:#0C447C;
+  --green:#3B6D11;--green-bg:#EAF3DE;--green-text:#27500A;
+  --amber:#854F0B;--amber-bg:#FAEEDA;--amber-text:#633806;
+  --red:#A32D2D;--red-bg:#FCEBEB;--red-text:#791F1F;
+  --gray-bg:#F1EFE8;--gray-text:#5F5E5A;
+  --radius:8px;--radius-lg:12px;
+}
+body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;font-size:15px}
+.app{max-width:1100px;margin:0 auto;padding:1rem}
+.header{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:1rem 1.5rem;margin-bottom:1rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.header h1{font-size:18px;font-weight:600;display:flex;align-items:center;gap:8px}
+.header .sub{font-size:13px;color:var(--text2);margin-top:2px}
+.logo{width:36px;height:36px;background:var(--blue);border-radius:8px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:18px;flex-shrink:0}
+.tabs{display:flex;gap:6px;margin-bottom:1rem;flex-wrap:wrap}
+.tab{padding:8px 14px;border:1px solid var(--border);border-radius:var(--radius);background:var(--surface);cursor:pointer;font-size:14px;transition:all .15s;display:flex;align-items:center;gap:6px;font-family:inherit}
+.tab.active{background:var(--blue);color:#fff;border-color:var(--blue)}
+.tab:hover:not(.active){background:var(--surface2)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:1.25rem;margin-bottom:1rem}
+.card h2{font-size:16px;font-weight:600;margin-bottom:1rem}
+.row{display:flex;gap:12px;margin-bottom:12px;flex-wrap:wrap}
+.col{flex:1;min-width:180px}
+label{font-size:13px;color:var(--text2);display:block;margin-bottom:4px;font-weight:500}
+input,select,textarea{width:100%;padding:8px 10px;border:1px solid var(--border2);border-radius:var(--radius);background:var(--surface);color:var(--text);font-size:14px;font-family:inherit;transition:border .15s}
+input[type=checkbox]{width:16px;height:16px;cursor:pointer;accent-color:var(--blue)}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue)}
+textarea{min-height:80px;resize:vertical}
+.btn{padding:8px 14px;border:1px solid var(--border2);border-radius:var(--radius);cursor:pointer;font-size:14px;background:var(--surface);color:var(--text);transition:all .15s;display:inline-flex;align-items:center;gap:6px;font-family:inherit;font-weight:500}
+.btn:hover{background:var(--surface2)}
+.btn.primary{background:var(--blue);color:#fff;border-color:var(--blue)}
+.btn.primary:hover{background:var(--blue-text)}
+.btn.danger{background:var(--red-bg);color:var(--red);border-color:var(--red)}
+.btn.danger:hover{background:var(--red);color:#fff}
+.btn.danger-solid{background:var(--red);color:#fff;border-color:var(--red)}
+.btn.danger-solid:hover{background:#791F1F}
+.btn.success{background:var(--green-bg);color:var(--green);border-color:var(--green)}
+.btn.success:hover{background:var(--green);color:#fff}
+.btn.sm{padding:5px 10px;font-size:12px}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;padding:8px 10px;border-bottom:2px solid var(--border);color:var(--text2);font-weight:600;white-space:nowrap}
+td{padding:8px 10px;border-bottom:1px solid var(--border);vertical-align:middle}
+tr:hover td{background:var(--surface2)}
+tr.selected-row td{background:#EAF3DE}
+.badge{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:600}
+.badge.green{background:var(--green-bg);color:var(--green-text)}
+.badge.blue{background:var(--blue-bg);color:var(--blue-text)}
+.badge.amber{background:var(--amber-bg);color:var(--amber-text)}
+.badge.red{background:var(--red-bg);color:var(--red-text)}
+.badge.gray{background:var(--gray-bg);color:var(--gray-text)}
+.alert{padding:10px 14px;border-radius:var(--radius);font-size:13px;margin-bottom:12px;display:flex;align-items:flex-start;gap:8px}
+.alert i{margin-top:1px;flex-shrink:0}
+.alert.info{background:var(--blue-bg);color:var(--blue-text);border:1px solid #B5D4F4}
+.alert.success{background:var(--green-bg);color:var(--green-text);border:1px solid #C0DD97}
+.alert.warning{background:var(--amber-bg);color:var(--amber-text);border:1px solid #FAC775}
+.alert.error{background:var(--red-bg);color:var(--red-text);border:1px solid #F7C1C1}
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,0.5);display:flex;align-items:center;justify-content:center;z-index:1000;padding:1rem}
+.modal{background:var(--surface);border-radius:var(--radius-lg);padding:1.5rem;width:100%;max-width:620px;max-height:90vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.2)}
+.modal h3{font-size:17px;font-weight:600;margin-bottom:1rem;padding-bottom:.75rem;border-bottom:1px solid var(--border)}
+.modal-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:1.5rem;padding-top:1rem;border-top:1px solid var(--border)}
+.login-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:1rem}
+.login-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:2rem;width:100%;max-width:380px;box-shadow:0 4px 24px rgba(0,0,0,.08)}
+.login-card h2{text-align:center;margin-bottom:1.5rem;font-size:20px;font-weight:600}
+.login-icon{width:52px;height:52px;border-radius:12px;display:flex;align-items:center;justify-content:center;margin:0 auto 1rem;color:#fff;font-size:22px}
+.activity-card{border:1px solid var(--border);border-radius:var(--radius-lg);padding:1rem;margin-bottom:8px;transition:all .15s}
+.activity-card:hover{border-color:var(--blue);box-shadow:0 2px 8px rgba(24,95,165,.1)}
+.activity-card.selected{border-color:var(--green);border-width:2px;background:#f6fbef}
+.activity-card.mandatory{border-color:var(--green);background:#f6fbef}
+.activities-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:10px}
+.slot-group{margin-bottom:1.5rem}
+.slot-header{font-size:13px;font-weight:600;color:var(--text2);margin-bottom:8px;padding:6px 10px;background:var(--surface2);border-radius:var(--radius);display:flex;align-items:center;gap:6px}
+.date-header{font-size:15px;font-weight:600;margin-bottom:1rem;padding:8px 12px;background:var(--blue);color:#fff;border-radius:var(--radius);display:flex;align-items:center;gap:8px}
+.my-booking{background:var(--surface2);border-radius:var(--radius);padding:10px 14px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.booking-info .act-name{font-weight:600;font-size:14px}
+.booking-info .act-meta{font-size:12px;color:var(--text2);margin-top:2px}
+.places-bar{height:5px;background:var(--border);border-radius:3px;margin-top:6px;overflow:hidden}
+.places-fill{height:100%;background:var(--blue);border-radius:3px;transition:width .3s}
+.places-fill.orange{background:#EF9F27}
+.places-fill.red{background:#E24B4A}
+.section-title{font-size:15px;font-weight:600;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.empty{text-align:center;padding:2.5rem 1rem;color:var(--text2);font-size:14px}
+.empty i{font-size:36px;display:block;margin-bottom:10px;opacity:.4}
+.config-row{display:flex;align-items:center;gap:16px;margin-bottom:12px;flex-wrap:wrap}
+.config-row > label{min-width:240px;font-size:14px;color:var(--text);margin-bottom:0}
+.home-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:1rem}
+.home-card{text-align:center;max-width:460px;width:100%}
+.pill{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:20px;font-size:11px;background:var(--surface2);border:1px solid var(--border);color:var(--text2)}
+.divider{height:1px;background:var(--border);margin:1rem 0}
+.sel-bar{background:var(--blue-bg);border:1px solid #B5D4F4;border-radius:var(--radius);padding:8px 14px;margin-bottom:10px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.sel-bar span{font-size:13px;color:var(--blue-text);font-weight:500;flex:1}
+@media(max-width:600px){
+  .app{padding:.75rem}
+  .header{flex-direction:column;align-items:flex-start}
+  .tabs{overflow-x:auto;flex-wrap:nowrap}
+  .tab{white-space:nowrap}
+  .activities-grid{grid-template-columns:1fr}
+  .config-row{flex-direction:column;align-items:flex-start}
+}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+// ============================================================
+//  STATE
+// ============================================================
+const APP = {
+  page:'home', adminLogged:false, studentLogged:false, currentStudent:null,
+  activities:[], students:[], bookings:[],
+  reservationWindow:{open:'',close:''},
+  adminPass:'admin2024', adminUser:'admin',
+
+  genId:()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36),
+  genStudentCode(n,p){return((n||'X')[0]+(p||'X')[0]).toUpperCase()+Math.floor(1000+Math.random()*9000)},
+  genStudentPass:()=>Math.floor(100000+Math.random()*900000).toString(),
+
+  // Convertit un numéro de série Excel en objet Date
+  excelSerialToDate(serial){
+    // Excel base date: 1er jan 1900 = 1, mais Excel croit à tort que 1900 est bissextile
+    const d = new Date(Date.UTC(1899, 11, 30) + serial * 86400000);
+    return d;
+  },
+  // Normalise n'importe quel format de date en objet Date JS
+  parseDate(str){
+    if(str===null||str===undefined||str==='')return null;
+    // Numéro de série Excel (nombre entier ou décimal)
+    if(typeof str==='number'||(!isNaN(Number(str))&&!String(str).includes('/')&&String(str).trim().length>4)){
+      const n=Number(str);
+      if(n>1&&n<200000)return APP.excelSerialToDate(Math.floor(n));
+    }
+    const s=str.toString().trim();
+    if(!s)return null;
+    // DD/MM/YYYY ou D/M/YYYY
+    const p=s.split('/');
+    if(p.length===3){
+      const day=+p[0],month=+p[1],year=+p[2];
+      if(!isNaN(day)&&!isNaN(month)&&!isNaN(year))
+        return new Date(year,month-1,day,12,0,0);
+    }
+    // DD-MM-YYYY
+    const p2=s.split('-');
+    if(p2.length===3&&p2[2].length===4){
+      const day=+p2[0],month=+p2[1],year=+p2[2];
+      if(!isNaN(day)&&!isNaN(month)&&!isNaN(year))
+        return new Date(year,month-1,day,12,0,0);
+    }
+    // YYYY-MM-DD (ISO)
+    if(p2.length===3&&p2[0].length===4){
+      const d=new Date(s+'T12:00:00');
+      if(!isNaN(d))return d;
+    }
+    // Tentative générique
+    const generic=new Date(s);
+    if(!isNaN(generic))return generic;
+    return null;
+  },
+  // Normalise une valeur date (quelle que soit sa source) en chaîne DD/MM/YYYY
+  normDateStr(val){
+    if(!val&&val!==0)return'';
+    const d=APP.parseDate(val);
+    if(!d||isNaN(d))return val?val.toString().trim():'';
+    const dd=String(d.getDate()).padStart(2,'0');
+    const mm=String(d.getMonth()+1).padStart(2,'0');
+    const yyyy=d.getFullYear();
+    return dd+'/'+mm+'/'+yyyy;
+  },
+  formatDate(str){
+    if(!str&&str!==0)return'';
+    const d=APP.parseDate(str);
+    if(!d||isNaN(d))return str?str.toString():'';
+    return d.toLocaleDateString('fr-FR',{weekday:'long',day:'2-digit',month:'long',year:'numeric'});
+  },
+  formatDateShort(str){
+    if(!str&&str!==0)return'';
+    const d=APP.parseDate(str);
+    if(!d||isNaN(d))return str?str.toString():'';
+    return d.toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit',year:'numeric'});
+  },
+  parseSlot(s){
+    if(!s)return null;
+    const p=s.replace(/H/gi,':').split('-');
+    if(p.length<2)return null;
+    return{start:p[0].trim(),end:p[1].trim()};
+  },
+  timeToMin(t){const p=t.split(':');return+p[0]*60+(+p[1]||0)},
+  slotsOverlap(a,b){
+    const sa=APP.parseSlot(a),sb=APP.parseSlot(b);
+    if(!sa||!sb)return false;
+    return APP.timeToMin(sa.start)<APP.timeToMin(sb.end)&&APP.timeToMin(sa.end)>APP.timeToMin(sb.start);
+  },
+  isReservationOpen(){
+    const now=new Date();
+    const o=APP.reservationWindow.open?new Date(APP.reservationWindow.open):null;
+    const c=APP.reservationWindow.close?new Date(APP.reservationWindow.close):null;
+    if(o&&now<o)return false;
+    if(c&&now>c)return false;
+    return true;
+  },
+  getBookingsForActivity(id){return APP.bookings.filter(b=>b.activityId===id)},
+  getStudentBookings(id){return APP.bookings.filter(b=>b.studentId===id)},
+
+  // ============================================================
+  // Logique de correspondance niveaux/classes
+  // Règles :
+  //  - Vide ou "toutes les classes" => tous les élèves
+  //  - Chiffre seul (ex: "4") => classe commençant par ce chiffre (ex: 4G3, 4ème1)
+  //  - Plusieurs niveaux séparés par ";" (ex: "6;5") => union de niveaux
+  //  - Nom exact de classe (ex: "3G3") => uniquement cette classe
+  // ============================================================
+  parseClassFilter(filterStr){
+    if(!filterStr||!filterStr.trim())return{matchAll:true,levels:[],exactClasses:[]};
+    const norm=filterStr.trim().toLowerCase();
+    if(norm==='toutes les classes'||norm==='tous'||norm==='toutes')return{matchAll:true,levels:[],exactClasses:[]};
+    const parts=filterStr.split(';').map(x=>x.trim()).filter(Boolean);
+    const levels=[];
+    const exactClasses=[];
+    for(const p of parts){
+      // Si c'est uniquement un ou plusieurs chiffres => niveau
+      if(/^\d+$/.test(p)){
+        levels.push(p);
+      } else {
+        exactClasses.push(p.toLowerCase());
+      }
+    }
+    return{matchAll:false,levels,exactClasses};
+  },
+
+  studentMatchesFilter(student,filterStr){
+    const f=APP.parseClassFilter(filterStr);
+    if(f.matchAll)return true;
+    const cls=(student.classe||'').toString().trim();
+    const clsLower=cls.toLowerCase();
+    // Vérifie correspondance exacte de classe
+    if(f.exactClasses.some(ec=>ec===clsLower))return true;
+    // Vérifie correspondance de niveau (classe commençant par le chiffre)
+    if(f.levels.some(lvl=>clsLower.startsWith(lvl)))return true;
+    return false;
+  },
+
+  studentMatchesLevel(student,act){
+    return APP.studentMatchesFilter(student,act.levels||'');
+  },
+
+  canStudentBook(student,act){
+    if(!APP.studentMatchesLevel(student,act))return{ok:false,reason:'Niveau/classe non éligible'};
+    if(APP.getBookingsForActivity(act.id).length>=act.places)return{ok:false,reason:'Activité complète'};
+    for(const b of APP.getStudentBookings(student.id)){
+      if(b.activityId===act.id)return{ok:false,reason:'Déjà inscrit'};
+      const other=APP.activities.find(a=>a.id===b.activityId);
+      if(!other)continue;
+      if(other.nom&&act.nom&&other.nom.trim().toLowerCase()===act.nom.trim().toLowerCase())
+        return{ok:false,reason:'Activité déjà effectuée'};
+      if(other.date===act.date&&APP.slotsOverlap(other.slot,act.slot))return{ok:false,reason:'Créneau déjà occupé'};
+    }
+    return{ok:true};
+  },
+
+  isMandatoryForStudent(student,act){
+    if(!act.mandatory||!act.mandatory.trim())return false;
+    return APP.studentMatchesFilter(student,act.mandatory);
+  },
+
+  groupActivities(){
+    const map={};
+    for(const a of APP.activities){
+      if(!map[a.date])map[a.date]={};
+      if(!map[a.date][a.slot])map[a.date][a.slot]=[];
+      map[a.date][a.slot].push(a);
+    }
+    return map;
+  },
+  autoEnrollMandatory(){
+    for(const act of APP.activities){
+      if(!act.mandatory||!act.mandatory.trim())continue;
+      for(const s of APP.students){
+        if(!APP.isMandatoryForStudent(s,act))continue;
+        if(!APP.bookings.some(b=>b.studentId===s.id&&b.activityId===act.id))
+          APP.bookings.push({id:APP.genId(),studentId:s.id,activityId:act.id,date:act.date,slot:act.slot,mandatory:true});
+      }
+    }
+  }
+};
+
+// ============================================================
+//  PDF HELPERS
+// ============================================================
+function pdfActivityList(actId){
+  const act=APP.activities.find(a=>a.id===actId);
+  if(!act)return;
+  const {jsPDF}=window.jspdf;
+  const doc=new jsPDF();
+  const resp=(act.responsables||'').replace(/;/g,', ')||'—';
+
+  // Header band
+  doc.setFillColor(24,95,165);
+  doc.rect(0,0,210,38,'F');
+  doc.setTextColor(255,255,255);
+  doc.setFontSize(16);doc.setFont('helvetica','bold');
+  doc.text(act.nom,14,13);
+  doc.setFontSize(10);doc.setFont('helvetica','normal');
+  doc.text('Date : '+APP.formatDate(act.date),14,21);
+  doc.text('Horaire : '+act.slot+(act.duree?' (Durée : '+act.duree+')':''),14,28);
+  doc.text('Encadrant(s) : '+resp,14,35);
+
+  // Info line
+  const taken=APP.getBookingsForActivity(actId).length;
+  doc.setTextColor(50,50,50);
+  doc.setFontSize(10);doc.setFont('helvetica','normal');
+  doc.text('Nombre d\'inscrits : '+taken+' / '+act.places,14,48);
+  doc.text('Généré le : '+new Date().toLocaleDateString('fr-FR'),140,48);
+
+  // Table
+  const rows=APP.getBookingsForActivity(actId).map((b,i)=>{
+    const s=APP.students.find(x=>x.id===b.studentId);
+    if(!s)return null;
+    return[i+1,s.nom.toUpperCase(),s.prenom,s.classe,b.mandatory?'Obligatoire':'Choix élève'];
+  }).filter(Boolean);
+
+  doc.autoTable({
+    startY:56,
+    head:[['#','Nom','Prénom','Classe','Type']],
+    body:rows,
+    styles:{fontSize:10,cellPadding:4},
+    headStyles:{fillColor:[24,95,165],textColor:255,fontStyle:'bold'},
+    alternateRowStyles:{fillColor:[240,246,255]},
+    columnStyles:{0:{halign:'center',cellWidth:12}}
+  });
+
+  // Footer
+  const pageCount=doc.internal.getNumberOfPages();
+  for(let i=1;i<=pageCount;i++){
+    doc.setPage(i);
+    doc.setFontSize(8);doc.setTextColor(150);
+    doc.text('Page '+i+' / '+pageCount,doc.internal.pageSize.width-25,doc.internal.pageSize.height-8);
+  }
+
+  doc.save('inscrits_'+act.nom.replace(/[^a-zA-Z0-9]/g,'_')+'.pdf');
+}
+
+// Export PDF global : toutes les activités d'une date (un PDF avec plusieurs pages)
+function pdfAllActivitiesForDate(date){
+  const acts=APP.activities.filter(a=>a.date===date).sort((a,b)=>a.slot.localeCompare(b.slot));
+  if(!acts.length){alert('Aucune activité pour cette date.');return;}
+  const {jsPDF}=window.jspdf;
+  const doc=new jsPDF();
+  let first=true;
+  for(const act of acts){
+    if(!first)doc.addPage();
+    first=false;
+    const resp=(act.responsables||'').replace(/;/g,', ')||'—';
+    doc.setFillColor(24,95,165);
+    doc.rect(0,0,210,38,'F');
+    doc.setTextColor(255,255,255);
+    doc.setFontSize(16);doc.setFont('helvetica','bold');
+    doc.text(act.nom,14,13);
+    doc.setFontSize(10);doc.setFont('helvetica','normal');
+    doc.text('Date : '+APP.formatDate(act.date),14,21);
+    doc.text('Horaire : '+act.slot+(act.duree?' (Durée : '+act.duree+')':''),14,28);
+    doc.text('Encadrant(s) : '+resp,14,35);
+    const taken=APP.getBookingsForActivity(act.id).length;
+    doc.setTextColor(50,50,50);
+    doc.setFontSize(10);doc.setFont('helvetica','normal');
+    doc.text('Inscrits : '+taken+' / '+act.places,14,48);
+    doc.text('Généré le : '+new Date().toLocaleDateString('fr-FR'),140,48);
+    const rows=APP.getBookingsForActivity(act.id).map((b,i)=>{
+      const s=APP.students.find(x=>x.id===b.studentId);
+      if(!s)return null;
+      return[i+1,s.nom.toUpperCase(),s.prenom,s.classe,b.mandatory?'Obligatoire':'Choix élève'];
+    }).filter(Boolean);
+    doc.autoTable({
+      startY:56,
+      head:[['#','Nom','Prénom','Classe','Type']],
+      body:rows.length>0?rows:[['—','Aucun inscrit','','','']],
+      styles:{fontSize:10,cellPadding:4},
+      headStyles:{fillColor:[24,95,165],textColor:255,fontStyle:'bold'},
+      alternateRowStyles:{fillColor:[240,246,255]},
+      columnStyles:{0:{halign:'center',cellWidth:12}}
+    });
+  }
+  const pageCount=doc.internal.getNumberOfPages();
+  for(let i=1;i<=pageCount;i++){
+    doc.setPage(i);
+    doc.setFontSize(8);doc.setTextColor(150);
+    doc.text('Page '+i+' / '+pageCount,doc.internal.pageSize.width-25,doc.internal.pageSize.height-8);
+  }
+  doc.save('activites_'+date.replace(/\//g,'-')+'.pdf');
+}
+
+function pdfUnregistered(date,slot){
+  const actsOnDate=APP.activities.filter(a=>a.date===date);
+  const slots=slot?[slot]:[...new Set(actsOnDate.map(a=>a.slot))].sort();
+  const {jsPDF}=window.jspdf;
+  const doc=new jsPDF();
+
+  slots.forEach((sl,idx)=>{
+    if(idx>0)doc.addPage();
+
+    // Header
+    doc.setFillColor(211,49,21);
+    doc.rect(0,0,210,32,'F');
+    doc.setTextColor(255,255,255);
+    doc.setFontSize(15);doc.setFont('helvetica','bold');
+    doc.text('Élèves non inscrits',14,13);
+    doc.setFontSize(10);doc.setFont('helvetica','normal');
+    doc.text('Date : '+APP.formatDate(date),14,21);
+    doc.text('Créneau : '+sl,14,28);
+
+    doc.setTextColor(50,50,50);
+    doc.setFontSize(10);
+    doc.text('Généré le : '+new Date().toLocaleDateString('fr-FR'),140,40);
+
+    const rows=[];
+    let num=1;
+    for(const s of APP.students){
+      const actsOnSlot=actsOnDate.filter(a=>a.slot===sl);
+      if(!actsOnSlot.length)continue;
+      const booked=APP.bookings.some(b=>{
+        if(b.studentId!==s.id)return false;
+        const a=APP.activities.find(x=>x.id===b.activityId);
+        return a&&a.date===date&&APP.slotsOverlap(a.slot,sl);
+      });
+      if(!booked)rows.push([num++,s.nom.toUpperCase(),s.prenom,s.classe,s.dob||'—',s.sexe||'—']);
+    }
+
+    if(rows.length===0){
+      doc.setFontSize(12);doc.setTextColor(100);
+      doc.text('Tous les élèves sont inscrits sur ce créneau.',14,54);
+    } else {
+      doc.autoTable({
+        startY:46,
+        head:[['#','Nom','Prénom','Classe','Date de naissance','Sexe']],
+        body:rows,
+        styles:{fontSize:10,cellPadding:4},
+        headStyles:{fillColor:[211,49,21],textColor:255,fontStyle:'bold'},
+        alternateRowStyles:{fillColor:[255,240,240]},
+        columnStyles:{0:{halign:'center',cellWidth:12}}
+      });
+    }
+  });
+
+  const pageCount=doc.internal.getNumberOfPages();
+  for(let i=1;i<=pageCount;i++){
+    doc.setPage(i);doc.setFontSize(8);doc.setTextColor(150);
+    doc.text('Page '+i+' / '+pageCount,doc.internal.pageSize.width-25,doc.internal.pageSize.height-8);
+  }
+
+  doc.save('non_inscrits_'+date.replace(/\//g,'-')+(slot?'_'+slot.replace(/[^0-9H]/g,''):'')+'.pdf');
+}
+
+// ============================================================
+//  SELECTION STATE
+// ============================================================
+let selectedActivities=new Set();
+let selectedStudents=new Set();
+let adminTab='activities';
+let editingActivity=null;
+let editingStudent=null;
+let showActivityModal=false;
+let showStudentModal=false;
+let studentView='activities';
+
+// ============================================================
+//  RENDER ENGINE
+// ============================================================
+function render(){
+  const root=document.getElementById('root');
+  if(APP.page==='home')root.innerHTML=renderHome();
+  else if(APP.page==='admin-login')root.innerHTML=renderAdminLogin();
+  else if(APP.page==='admin')root.innerHTML=renderAdmin();
+  else if(APP.page==='student-login')root.innerHTML=renderStudentLogin();
+  else if(APP.page==='student')root.innerHTML=renderStudent();
+}
+
+// ============================================================
+//  HOME
+// ============================================================
+function renderHome(){
+  const open=APP.isReservationOpen();
+  return`<div class="home-wrap"><div class="home-card">
+  <div style="width:64px;height:64px;background:var(--blue);border-radius:14px;display:flex;align-items:center;justify-content:center;margin:0 auto 1.25rem;font-size:28px;color:#fff"><i class="ti ti-calendar-event"></i></div>
+  <h1 style="font-size:26px;font-weight:700;margin-bottom:8px">Activités Scolaires</h1>
+  <p style="color:var(--text2);margin-bottom:.5rem;font-size:15px">Plateforme de réservation d'activités</p>
+  ${APP.reservationWindow.open||APP.reservationWindow.close?`<div class="alert ${open?'success':'warning'}" style="margin:1rem 0;text-align:left">
+    <i class="ti ti-${open?'check':'lock'}"></i>
+    <div><b>Réservations ${open?'ouvertes':'fermées'}</b><br>
+    <span style="font-size:12px">${APP.reservationWindow.open?'Ouverture : '+APP.reservationWindow.open.replace('T',' '):''}${APP.reservationWindow.open&&APP.reservationWindow.close?' · ':''}${APP.reservationWindow.close?'Fermeture : '+APP.reservationWindow.close.replace('T',' '):''}</span></div>
+  </div>`:''}
+  <div style="display:flex;flex-direction:column;gap:12px;margin-top:1.5rem">
+    <button class="btn primary" style="padding:14px;font-size:16px;justify-content:center" onclick="APP.page='student-login';render()"><i class="ti ti-users"></i> Espace Élève / Parents</button>
+    <button class="btn" style="padding:14px;font-size:16px;justify-content:center" onclick="APP.page='admin-login';render()"><i class="ti ti-settings"></i> Espace Administrateur</button>
+  </div>
+  <p style="margin-top:1.5rem;font-size:12px;color:var(--text3)">Établissement scolaire · Plateforme sécurisée</p>
+</div></div>`;
+}
+
+// ============================================================
+//  ADMIN LOGIN
+// ============================================================
+function renderAdminLogin(){
+  return`<div class="login-wrap"><div class="login-card">
+  <div class="login-icon" style="background:var(--blue)"><i class="ti ti-lock"></i></div>
+  <h2>Espace Administrateur</h2>
+  <div id="login-err" style="display:none" class="alert error"><i class="ti ti-alert-circle"></i> Identifiant ou mot de passe incorrect</div>
+  <div style="margin-bottom:12px"><label>Identifiant</label><input id="adm-user" value="admin"></div>
+  <div style="margin-bottom:1.5rem"><label>Mot de passe</label><input id="adm-pass" type="password" placeholder="••••••••" onkeydown="if(event.key==='Enter')doAdminLogin()" autofocus></div>
+  <button class="btn primary" style="width:100%;padding:11px;justify-content:center;font-size:15px" onclick="doAdminLogin()"><i class="ti ti-login"></i> Se connecter</button>
+  <button class="btn" style="width:100%;padding:9px;margin-top:8px;justify-content:center" onclick="APP.page='home';render()"><i class="ti ti-arrow-left"></i> Retour</button>
+</div></div>`;
+}
+function doAdminLogin(){
+  const u=document.getElementById('adm-user').value.trim();
+  const p=document.getElementById('adm-pass').value;
+  if(u===APP.adminUser&&p===APP.adminPass){APP.adminLogged=true;APP.page='admin';render();}
+  else document.getElementById('login-err').style.display='flex';
+}
+
+// ============================================================
+//  ADMIN PANEL
+// ============================================================
+function renderAdmin(){
+  return`<div class="app">
+  <div class="header">
+    <div style="display:flex;align-items:center;gap:12px">
+      <div class="logo"><i class="ti ti-settings"></i></div>
+      <div><h1>Administration</h1><div class="sub">Gestion des activités, élèves et exports</div></div>
+    </div>
+    <button class="btn sm danger" onclick="APP.page='home';APP.adminLogged=false;render()"><i class="ti ti-logout"></i> Déconnexion</button>
+  </div>
+  <div class="tabs">
+    <button class="tab ${adminTab==='activities'?'active':''}" onclick="adminTab='activities';selectedActivities=new Set();render()"><i class="ti ti-list-check"></i> Activités (${APP.activities.length})</button>
+    <button class="tab ${adminTab==='students'?'active':''}" onclick="adminTab='students';selectedStudents=new Set();render()"><i class="ti ti-users"></i> Élèves (${APP.students.length})</button>
+    <button class="tab ${adminTab==='exports'?'active':''}" onclick="adminTab='exports';render()"><i class="ti ti-file-download"></i> Exports PDF</button>
+    <button class="tab ${adminTab==='config'?'active':''}" onclick="adminTab='config';render()"><i class="ti ti-adjustments"></i> Configuration</button>
+  </div>
+  <div id="admin-content">
+    ${adminTab==='activities'?renderAdminActivities():''}
+    ${adminTab==='students'?renderAdminStudents():''}
+    ${adminTab==='exports'?renderAdminExports():''}
+    ${adminTab==='config'?renderAdminConfig():''}
+  </div>
+  ${showActivityModal?renderActivityModal():''}
+  ${showStudentModal?renderStudentModal():''}
+</div>`;
+}
+
+// ---- ADMIN: ACTIVITIES ----
+function renderAdminActivities(){
+  const grouped=APP.groupActivities();
+  const dates=Object.keys(grouped).sort((a,b)=>APP.parseDate(a)-APP.parseDate(b));
+  const allIds=APP.activities.map(a=>a.id);
+  const allSelected=allIds.length>0&&allIds.every(id=>selectedActivities.has(id));
+
+  return`<div class="card">
+  <div class="section-title">
+    <span>Activités</span>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <label class="btn" style="cursor:pointer"><i class="ti ti-upload"></i> Importer Excel<input type="file" accept=".xlsx,.xls" style="display:none" onchange="importActivitiesExcel(this)"></label>
+      <button class="btn primary" onclick="editingActivity=null;showActivityModal=true;render()"><i class="ti ti-plus"></i> Nouvelle activité</button>
+      ${APP.activities.length>0?`<button class="btn danger-solid" onclick="deleteAllActivities()"><i class="ti ti-trash"></i> Tout supprimer</button>`:''}
+    </div>
+  </div>
+
+  <div class="alert info"><i class="ti ti-info-circle"></i><div>
+    Importez un fichier Excel avec la feuille <b>"CREATION ACTIVITE"</b> — A=Nom, B=Description, C=Date (JJ/MM/AAAA), D=Créneau (ex: 08H00-10H00), E=Durée, F=Responsables (;), G=Places, H=Niveaux acceptés, I=Classes obligatoires.<br>
+    <b>Règles niveaux/classes :</b> Un chiffre seul (ex: <b>4</b>) = tous les élèves de 4e. Plusieurs niveaux : <b>6;5</b>. Nom exact de classe : <b>3G3</b>. Texte <b>toutes les classes</b> = tout le monde.
+  </div></div>
+
+  ${selectedActivities.size>0?`<div class="sel-bar">
+    <i class="ti ti-checkbox" style="color:var(--blue-text)"></i>
+    <span>${selectedActivities.size} activité(s) sélectionnée(s)</span>
+    <button class="btn sm danger-solid" onclick="deleteSelectedActivities()"><i class="ti ti-trash"></i> Supprimer la sélection</button>
+    <button class="btn sm" onclick="selectedActivities=new Set();render()"><i class="ti ti-x"></i> Désélectionner tout</button>
+  </div>`:''}
+
+  ${dates.length===0?`<div class="empty"><i class="ti ti-calendar-off"></i>Aucune activité. Importez un fichier Excel ou créez manuellement.</div>`:''}
+
+  ${dates.map(date=>`
+    <div style="margin-bottom:1.5rem">
+      <div class="date-header"><i class="ti ti-calendar"></i>${APP.formatDate(date)}</div>
+      ${Object.keys(grouped[date]).sort().map(slot=>`
+        <div class="slot-group">
+          <div class="slot-header"><i class="ti ti-clock"></i>${slot}</div>
+          <div class="table-wrap"><table>
+            <thead><tr>
+              <th style="width:36px"><input type="checkbox" title="Tout sélectionner ce créneau" onchange="toggleSlotActivities('${date}','${slot}',this.checked)" ${grouped[date][slot].every(a=>selectedActivities.has(a.id))?'checked':''}></th>
+              <th>Activité</th><th>Durée</th><th>Responsables</th><th>Places</th><th>Inscrits</th><th>Niveaux autorisés</th><th>Obligatoire pour</th><th>Actions</th>
+            </tr></thead>
+            <tbody>
+            ${grouped[date][slot].map(a=>{
+              const taken=APP.getBookingsForActivity(a.id).length;
+              const pct=a.places>0?Math.round(taken/a.places*100):0;
+              const sel=selectedActivities.has(a.id);
+              return`<tr class="${sel?'selected-row':''}">
+                <td><input type="checkbox" ${sel?'checked':''} onchange="toggleActivitySel('${a.id}',this.checked)"></td>
+                <td><div style="font-weight:600">${a.nom}</div><div style="font-size:11px;color:var(--text2);max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${a.description||''}</div></td>
+                <td>${a.duree||'—'}</td>
+                <td style="font-size:12px;max-width:150px">${(a.responsables||'').replace(/;/g,', ')||'—'}</td>
+                <td>${a.places}</td>
+                <td><span class="badge ${pct>=100?'red':pct>=75?'amber':'green'}">${taken}/${a.places}</span></td>
+                <td style="font-size:12px">${a.levels?a.levels:'<span class="badge gray">Tous</span>'}</td>
+                <td style="font-size:12px">${a.mandatory?`<span class="badge green">${a.mandatory}</span>`:'—'}</td>
+                <td><div style="display:flex;gap:4px">
+                  <button class="btn sm" onclick="editActivityAdmin('${a.id}')" title="Modifier"><i class="ti ti-edit"></i></button>
+                  <button class="btn sm danger" onclick="deleteActivity('${a.id}')" title="Supprimer"><i class="ti ti-trash"></i></button>
+                </div></td>
+              </tr>`;
+            }).join('')}
+            </tbody>
+          </table></div>
+        </div>
+      `).join('')}
+    </div>
+  `).join('')}
+</div>`;
+}
+
+function toggleActivitySel(id,checked){
+  if(checked)selectedActivities.add(id);else selectedActivities.delete(id);
+  render();
+}
+function toggleSlotActivities(date,slot,checked){
+  const grouped=APP.groupActivities();
+  if(grouped[date]&&grouped[date][slot]){
+    grouped[date][slot].forEach(a=>{if(checked)selectedActivities.add(a.id);else selectedActivities.delete(a.id);});
+  }
+  render();
+}
+function deleteSelectedActivities(){
+  if(!selectedActivities.size)return;
+  if(!confirm(`Supprimer ${selectedActivities.size} activité(s) sélectionnée(s) et toutes leurs réservations ?`))return;
+  APP.activities=APP.activities.filter(a=>!selectedActivities.has(a.id));
+  APP.bookings=APP.bookings.filter(b=>!selectedActivities.has(b.activityId));
+  selectedActivities=new Set();render();
+}
+function deleteAllActivities(){
+  if(!APP.activities.length)return;
+  if(!confirm('Supprimer TOUTES les activités et toutes leurs réservations ? Cette action est irréversible.'))return;
+  APP.activities=[];APP.bookings=[];selectedActivities=new Set();render();
+}
+function editActivityAdmin(id){editingActivity=APP.activities.find(a=>a.id===id);showActivityModal=true;render();}
+function deleteActivity(id){
+  if(!confirm('Supprimer cette activité ?'))return;
+  APP.activities=APP.activities.filter(a=>a.id!==id);
+  APP.bookings=APP.bookings.filter(b=>b.activityId!==id);
+  render();
+}
+
+// ---- ADMIN: STUDENTS ----
+function renderAdminStudents(){
+  const allIds=APP.students.map(s=>s.id);
+  const allSelected=allIds.length>0&&allIds.every(id=>selectedStudents.has(id));
+  return`<div class="card">
+  <div class="section-title">
+    <span>Élèves</span>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <label class="btn" style="cursor:pointer"><i class="ti ti-upload"></i> Importer Excel<input type="file" accept=".xlsx,.xls" style="display:none" onchange="importStudentsExcel(this)"></label>
+      <button class="btn primary" onclick="editingStudent=null;showStudentModal=true;render()"><i class="ti ti-plus"></i> Nouvel élève</button>
+      ${APP.students.length>0?`<button class="btn success" onclick="exportStudentCodesPDF()"><i class="ti ti-download"></i> Codes d'accès PDF</button>`:''}
+      ${APP.students.length>0?`<button class="btn danger-solid" onclick="deleteAllStudents()"><i class="ti ti-trash"></i> Tout supprimer</button>`:''}
+    </div>
+  </div>
+  <div class="alert info"><i class="ti ti-info-circle"></i><div>Format Excel : Colonne A=Nom, B=Prénom, C=Date de naissance (JJ/MM/AAAA), D=Sexe (M/F), E=Classe (ex: 3G3, 6ème1). Les codes de connexion sont générés automatiquement.</div></div>
+
+  ${selectedStudents.size>0?`<div class="sel-bar">
+    <i class="ti ti-checkbox" style="color:var(--blue-text)"></i>
+    <span>${selectedStudents.size} élève(s) sélectionné(s)</span>
+    <button class="btn sm danger-solid" onclick="deleteSelectedStudents()"><i class="ti ti-trash"></i> Supprimer la sélection</button>
+    <button class="btn sm" onclick="selectedStudents=new Set();render()"><i class="ti ti-x"></i> Désélectionner tout</button>
+  </div>`:''}
+
+  ${APP.students.length===0?`<div class="empty"><i class="ti ti-users"></i>Aucun élève enregistré.</div>`:`
+  <div class="table-wrap"><table>
+    <thead><tr>
+      <th style="width:36px"><input type="checkbox" title="Tout sélectionner" onchange="toggleAllStudents(this.checked)" ${allSelected?'checked':''}></th>
+      <th>Nom</th><th>Prénom</th><th>Classe</th><th>Date de naissance</th><th>Sexe</th><th>Login</th><th>Réservations</th><th>Actions</th>
+    </tr></thead>
+    <tbody>
+    ${APP.students.map(s=>{
+      const nbRes=APP.getStudentBookings(s.id).length;
+      const sel=selectedStudents.has(s.id);
+      return`<tr class="${sel?'selected-row':''}">
+        <td><input type="checkbox" ${sel?'checked':''} onchange="toggleStudentSel('${s.id}',this.checked)"></td>
+        <td style="font-weight:500">${s.nom}</td><td>${s.prenom}</td>
+        <td><span class="badge blue">${s.classe}</span></td>
+        <td style="font-size:12px">${s.dob||'—'}</td><td>${s.sexe||'—'}</td>
+        <td><code style="font-size:12px;background:var(--surface2);padding:2px 6px;border-radius:4px;border:1px solid var(--border)">${s.login}</code></td>
+        <td><span class="badge ${nbRes>0?'green':'gray'}">${nbRes}</span></td>
+        <td><div style="display:flex;gap:4px">
+          <button class="btn sm" onclick="editStudentAdmin('${s.id}')"><i class="ti ti-edit"></i></button>
+          <button class="btn sm danger" onclick="deleteStudent('${s.id}')"><i class="ti ti-trash"></i></button>
+        </div></td>
+      </tr>`;
+    }).join('')}
+    </tbody>
+  </table></div>`}
+</div>`;
+}
+
+function toggleStudentSel(id,checked){if(checked)selectedStudents.add(id);else selectedStudents.delete(id);render();}
+function toggleAllStudents(checked){APP.students.forEach(s=>{if(checked)selectedStudents.add(s.id);else selectedStudents.delete(s.id);});render();}
+function deleteSelectedStudents(){
+  if(!selectedStudents.size)return;
+  if(!confirm(`Supprimer ${selectedStudents.size} élève(s) sélectionné(s) et toutes leurs réservations ?`))return;
+  APP.students=APP.students.filter(s=>!selectedStudents.has(s.id));
+  APP.bookings=APP.bookings.filter(b=>!selectedStudents.has(b.studentId));
+  selectedStudents=new Set();render();
+}
+function deleteAllStudents(){
+  if(!APP.students.length)return;
+  if(!confirm('Supprimer TOUS les élèves et toutes leurs réservations ? Cette action est irréversible.'))return;
+  APP.students=[];APP.bookings=[];selectedStudents=new Set();render();
+}
+function editStudentAdmin(id){editingStudent=APP.students.find(s=>s.id===id);showStudentModal=true;render();}
+function deleteStudent(id){
+  if(!confirm('Supprimer cet élève ?'))return;
+  APP.students=APP.students.filter(s=>s.id!==id);
+  APP.bookings=APP.bookings.filter(b=>b.studentId!==id);
+  render();
+}
+
+function exportStudentCodesPDF(){
+  const {jsPDF}=window.jspdf;
+  const doc=new jsPDF();
+  doc.setFillColor(24,95,165);doc.rect(0,0,210,24,'F');
+  doc.setTextColor(255,255,255);doc.setFontSize(14);doc.setFont('helvetica','bold');
+  doc.text('Codes d\'accès — Espace Élèves',14,15);
+  doc.setTextColor(50,50,50);doc.setFontSize(9);doc.setFont('helvetica','normal');
+  doc.text('Généré le : '+new Date().toLocaleDateString('fr-FR'),140,32);
+  const rows=APP.students.map((s,i)=>[i+1,s.nom.toUpperCase(),s.prenom,s.classe,s.login,s.pass]);
+  doc.autoTable({
+    startY:36,head:[['#','Nom','Prénom','Classe','Login','Mot de passe']],body:rows,
+    styles:{fontSize:10,cellPadding:4},headStyles:{fillColor:[24,95,165],textColor:255,fontStyle:'bold'},
+    alternateRowStyles:{fillColor:[240,246,255]},columnStyles:{0:{halign:'center',cellWidth:12}}
+  });
+  const pc=doc.internal.getNumberOfPages();
+  for(let i=1;i<=pc;i++){doc.setPage(i);doc.setFontSize(8);doc.setTextColor(150);doc.text('Page '+i+' / '+pc,doc.internal.pageSize.width-25,doc.internal.pageSize.height-8);}
+  doc.save('codes_acces_eleves.pdf');
+}
+
+// ---- ADMIN: EXPORTS PDF ----
+function renderAdminExports(){
+  const dates=[...new Set(APP.activities.map(a=>a.date))].sort((a,b)=>APP.parseDate(a)-APP.parseDate(b));
+  return`<div class="card">
+  <h2><i class="ti ti-file-download" style="margin-right:8px;color:var(--blue)"></i>Exports PDF</h2>
+
+  <!-- Section 1 : Listes inscrits par activité -->
+  <div style="margin-bottom:1.5rem">
+    <h3 style="font-size:14px;font-weight:600;margin-bottom:10px;color:var(--text2);text-transform:uppercase;letter-spacing:.5px">
+      <i class="ti ti-clipboard-list" style="margin-right:6px"></i>Liste des inscrits par activité
+    </h3>
+    <div class="alert info" style="margin-bottom:10px"><i class="ti ti-info-circle"></i>Chaque PDF inclut : nom de l'activité, date, horaire, encadrants et liste des élèves (nom, prénom, classe).</div>
+    ${APP.activities.length===0?'<p style="font-size:13px;color:var(--text2)">Aucune activité.</p>':dates.map(date=>`
+      <div style="margin-bottom:1rem">
+        <div style="font-weight:600;font-size:14px;margin-bottom:6px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;padding:8px 12px;background:var(--blue);color:#fff;border-radius:var(--radius)">
+          <span><i class="ti ti-calendar" style="margin-right:4px"></i>${APP.formatDate(date)}</span>
+          <button class="btn sm" style="background:rgba(255,255,255,.15);border-color:rgba(255,255,255,.3);color:#fff" onclick="pdfAllActivitiesForDate('${date}')"><i class="ti ti-file-download"></i> Toutes les activités (PDF)</button>
+        </div>
+        ${APP.activities.filter(a=>a.date===date).sort((a,b)=>a.slot.localeCompare(b.slot)).map(a=>{
+          const taken=APP.getBookingsForActivity(a.id).length;
+          return`<div style="display:flex;align-items:center;justify-content:space-between;padding:10px 14px 10px 28px;background:var(--surface2);border-radius:var(--radius);margin-bottom:4px;border:1px solid var(--border);flex-wrap:wrap;gap:6px">
+            <div>
+              <div style="font-weight:600;font-size:14px">${a.nom}</div>
+              <div style="font-size:12px;color:var(--text2);margin-top:2px">
+                <i class="ti ti-clock" style="font-size:11px"></i> ${a.slot}
+                &nbsp;·&nbsp;<i class="ti ti-user" style="font-size:11px"></i> ${(a.responsables||'—').replace(/;/g,', ')}
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px">
+              <span class="badge ${taken>0?'green':'gray'}">${taken} inscrit(s) / ${a.places}</span>
+              <button class="btn sm primary" onclick="pdfActivityList('${a.id}')"><i class="ti ti-file-download"></i> PDF</button>
+            </div>
+          </div>`;
+        }).join('')}
+      </div>
+    `).join('')}
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- Section 2 : Élèves non inscrits -->
+  <div style="margin-top:1.5rem;margin-bottom:1.5rem">
+    <h3 style="font-size:14px;font-weight:600;margin-bottom:10px;color:var(--text2);text-transform:uppercase;letter-spacing:.5px">
+      <i class="ti ti-user-off" style="margin-right:6px"></i>Élèves non inscrits par date / créneau
+    </h3>
+    ${dates.length===0?'<p style="font-size:13px;color:var(--text2)">Aucune activité.</p>':dates.map(date=>`
+      <div style="margin-bottom:1rem">
+        <div style="font-weight:600;font-size:14px;margin-bottom:6px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;padding:8px 12px;background:var(--red);color:#fff;border-radius:var(--radius)">
+          <span><i class="ti ti-calendar" style="margin-right:4px"></i>${APP.formatDate(date)}</span>
+          <button class="btn sm" style="background:rgba(255,255,255,.15);border-color:rgba(255,255,255,.3);color:#fff" onclick="pdfUnregistered('${date}',null)"><i class="ti ti-file-download"></i> Tous créneaux (PDF)</button>
+        </div>
+        ${[...new Set(APP.activities.filter(a=>a.date===date).map(a=>a.slot))].sort().map(slot=>`
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:7px 14px 7px 28px;background:var(--surface2);border-radius:var(--radius);margin-bottom:4px;border:1px solid var(--border);flex-wrap:wrap;gap:4px">
+            <span style="font-size:13px;color:var(--text2)"><i class="ti ti-clock" style="margin-right:4px"></i>${slot}</span>
+            <button class="btn sm danger" onclick="pdfUnregistered('${date}','${slot}')"><i class="ti ti-file-download"></i> Non inscrits PDF</button>
+          </div>
+        `).join('')}
+      </div>
+    `).join('')}
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- Section 3 : Codes d'accès -->
+  <div style="margin-top:1.5rem">
+    <h3 style="font-size:14px;font-weight:600;margin-bottom:10px;color:var(--text2);text-transform:uppercase;letter-spacing:.5px">
+      <i class="ti ti-key" style="margin-right:6px"></i>Codes d'accès élèves
+    </h3>
+    <button class="btn primary" onclick="exportStudentCodesPDF()" ${APP.students.length===0?'disabled':''}>
+      <i class="ti ti-file-download"></i> Télécharger les codes d'accès en PDF (${APP.students.length} élève${APP.students.length!==1?'s':''})
+    </button>
+  </div>
+</div>`;
+}
+
+// ---- ADMIN: CONFIG ----
+function renderAdminConfig(){
+  const open=APP.isReservationOpen();
+  return`<div class="card">
+  <h2><i class="ti ti-adjustments" style="margin-right:8px;color:var(--blue)"></i>Configuration</h2>
+  <div class="alert ${open?'success':'warning'}" style="margin-bottom:1.5rem"><i class="ti ti-${open?'check':'lock'}"></i><b>Réservations actuellement ${open?'ouvertes':'fermées'}</b></div>
+  <h3 style="font-size:14px;font-weight:600;margin-bottom:12px">Fenêtre de réservation</h3>
+  <div class="config-row"><label><i class="ti ti-calendar-plus" style="margin-right:6px;color:var(--green)"></i>Date et heure d'ouverture</label><input type="datetime-local" id="cfg-open" value="${APP.reservationWindow.open}" style="max-width:250px"></div>
+  <div class="config-row"><label><i class="ti ti-calendar-x" style="margin-right:6px;color:var(--red)"></i>Date et heure de fermeture</label><input type="datetime-local" id="cfg-close" value="${APP.reservationWindow.close}" style="max-width:250px"></div>
+  <div class="divider"></div>
+  <h3 style="font-size:14px;font-weight:600;margin:12px 0">Sécurité</h3>
+  <div class="config-row"><label><i class="ti ti-user" style="margin-right:6px"></i>Identifiant administrateur</label><input id="cfg-user" value="${APP.adminUser}" style="max-width:200px"></div>
+  <div class="config-row"><label><i class="ti ti-lock" style="margin-right:6px"></i>Nouveau mot de passe admin</label><input type="password" id="cfg-pass" placeholder="Laisser vide pour conserver" style="max-width:200px"></div>
+  <div style="margin-top:1rem;display:flex;gap:8px;align-items:center">
+    <button class="btn primary" onclick="saveConfig()"><i class="ti ti-check"></i> Enregistrer</button>
+    <span id="cfg-saved" style="display:none;color:var(--green);font-size:13px;font-weight:500"><i class="ti ti-check"></i> Enregistré !</span>
+  </div>
+</div>`;
+}
+function saveConfig(){
+  APP.reservationWindow.open=document.getElementById('cfg-open').value;
+  APP.reservationWindow.close=document.getElementById('cfg-close').value;
+  const u=document.getElementById('cfg-user').value.trim();if(u)APP.adminUser=u;
+  const p=document.getElementById('cfg-pass').value;if(p)APP.adminPass=p;
+  const el=document.getElementById('cfg-saved');el.style.display='inline-flex';
+  setTimeout(()=>{el.style.display='none';},2500);
+}
+
+// ---- ACTIVITY MODAL ----
+function renderActivityModal(){
+  const a=editingActivity||{};
+  return`<div class="modal-bg" onclick="if(event.target===this){showActivityModal=false;editingActivity=null;render()}">
+  <div class="modal" onclick="event.stopPropagation()">
+    <h3><i class="ti ti-calendar-event" style="margin-right:8px;color:var(--blue)"></i>${editingActivity?'Modifier l\'activité':'Nouvelle activité'}</h3>
+    <div id="act-err" class="alert error" style="display:none"><i class="ti ti-alert-circle"></i> Veuillez remplir les champs obligatoires (nom, date, créneau).</div>
+    <div class="row"><div class="col" style="min-width:100%"><label>Nom de l'activité *</label><input id="act-nom" value="${a.nom||''}" placeholder="Ex: Atelier Peinture"></div></div>
+    <div class="row"><div class="col" style="min-width:100%"><label>Description</label><textarea id="act-desc">${a.description||''}</textarea></div></div>
+    <div class="row">
+      <div class="col"><label>Date * (JJ/MM/AAAA)</label><input id="act-date" value="${a.date||''}" placeholder="25/06/2025"></div>
+      <div class="col"><label>Créneau * (ex: 08H00-10H00)</label><input id="act-slot" value="${a.slot||''}" placeholder="08H00-10H00"></div>
+    </div>
+    <div class="row">
+      <div class="col"><label>Durée (ex: 02H00)</label><input id="act-duree" value="${a.duree||''}" placeholder="02H00"></div>
+      <div class="col"><label>Places maximum</label><input id="act-places" type="number" value="${a.places||20}" min="1"></div>
+    </div>
+    <div class="row"><div class="col" style="min-width:100%"><label>Responsables (séparés par ;)</label><input id="act-resp" value="${a.responsables||''}" placeholder="Mme Dupont;M. Martin"></div></div>
+    <div class="row">
+      <div class="col"><label>Niveaux/Classes autorisés</label><input id="act-levels" value="${a.levels||''}" placeholder="Ex: 6;5 ou 3G3 ou toutes les classes"></div>
+      <div class="col"><label>Classes obligatoirement inscrites</label><input id="act-mandatory" value="${a.mandatory||''}" placeholder="Ex: 6;3G3"></div>
+    </div>
+    <div class="alert info" style="margin-top:4px"><i class="ti ti-info-circle"></i><div>
+      <b>Chiffre seul</b> (ex: <b>4</b>) = tous les élèves dont la classe commence par 4 (4G1, 4ème2…).<br>
+      <b>Plusieurs niveaux</b> : <b>6;5</b> = 6e et 5e. <b>Nom exact</b> : <b>3G3</b> = uniquement la classe 3G3.<br>
+      <b>Vide</b> ou <b>toutes les classes</b> = tous les élèves.
+    </div></div>
+    <div class="modal-actions">
+      <button class="btn" onclick="showActivityModal=false;editingActivity=null;render()">Annuler</button>
+      <button class="btn primary" onclick="saveActivity()"><i class="ti ti-check"></i> Enregistrer</button>
+    </div>
+  </div></div>`;
+}
+function saveActivity(){
+  const nom=document.getElementById('act-nom').value.trim();
+  const date=document.getElementById('act-date').value.trim();
+  const slot=document.getElementById('act-slot').value.trim();
+  if(!nom||!date||!slot){document.getElementById('act-err').style.display='flex';return;}
+  const data={nom,description:document.getElementById('act-desc').value,date,slot:slot.toUpperCase(),
+    duree:document.getElementById('act-duree').value.trim(),places:parseInt(document.getElementById('act-places').value)||20,
+    responsables:document.getElementById('act-resp').value.trim(),levels:document.getElementById('act-levels').value.trim(),
+    mandatory:document.getElementById('act-mandatory').value.trim()};
+  if(editingActivity)Object.assign(editingActivity,data);
+  else APP.activities.push({id:APP.genId(),...data});
+  APP.autoEnrollMandatory();showActivityModal=false;editingActivity=null;render();
+}
+
+// ---- STUDENT MODAL ----
+function renderStudentModal(){
+  const s=editingStudent||{};
+  return`<div class="modal-bg" onclick="if(event.target===this){showStudentModal=false;editingStudent=null;render()}">
+  <div class="modal" onclick="event.stopPropagation()">
+    <h3><i class="ti ti-user" style="margin-right:8px;color:var(--blue)"></i>${editingStudent?'Modifier l\'élève':'Nouvel élève'}</h3>
+    <div id="st-err" class="alert error" style="display:none"><i class="ti ti-alert-circle"></i> Nom et prénom sont obligatoires.</div>
+    <div class="row">
+      <div class="col"><label>Nom *</label><input id="st-nom" value="${s.nom||''}" placeholder="DUPONT"></div>
+      <div class="col"><label>Prénom *</label><input id="st-prenom" value="${s.prenom||''}" placeholder="Jean"></div>
+    </div>
+    <div class="row">
+      <div class="col"><label>Date de naissance (JJ/MM/AAAA)</label><input id="st-dob" value="${s.dob||''}" placeholder="15/03/2012"></div>
+      <div class="col"><label>Sexe</label><select id="st-sexe"><option value="">—</option><option value="M" ${s.sexe==='M'?'selected':''}>Masculin</option><option value="F" ${s.sexe==='F'?'selected':''}>Féminin</option></select></div>
+    </div>
+    <div class="row"><div class="col"><label>Classe (ex: 3G3, 6ème1)</label><input id="st-classe" value="${s.classe||''}" placeholder="3G3"></div></div>
+    ${editingStudent?'':`<div class="alert success"><i class="ti ti-key"></i>Un code de connexion sera généré automatiquement.</div>`}
+    <div class="modal-actions">
+      <button class="btn" onclick="showStudentModal=false;editingStudent=null;render()">Annuler</button>
+      <button class="btn primary" onclick="saveStudent()"><i class="ti ti-check"></i> Enregistrer</button>
+    </div>
+  </div></div>`;
+}
+function saveStudent(){
+  const nom=document.getElementById('st-nom').value.trim();
+  const prenom=document.getElementById('st-prenom').value.trim();
+  if(!nom||!prenom){document.getElementById('st-err').style.display='flex';return;}
+  const data={nom,prenom,dob:document.getElementById('st-dob').value.trim(),sexe:document.getElementById('st-sexe').value,classe:document.getElementById('st-classe').value.trim()};
+  if(editingStudent)Object.assign(editingStudent,data);
+  else APP.students.push({id:APP.genId(),login:APP.genStudentCode(nom,prenom),pass:APP.genStudentPass(),...data});
+  APP.autoEnrollMandatory();showStudentModal=false;editingStudent=null;render();
+}
+
+// ============================================================
+//  EXCEL IMPORTS
+// ============================================================
+function importActivitiesExcel(input){
+  const file=input.files[0];if(!file)return;
+  const reader=new FileReader();
+  reader.onload=e=>{
+    try{
+      const wb=XLSX.read(e.target.result,{type:'array'});
+      let sheet=wb.Sheets['CREATION ACTIVITE']||wb.Sheets[wb.SheetNames[0]];
+      const rows=XLSX.utils.sheet_to_json(sheet,{header:1,defval:''});
+      let count=0;
+      for(let i=1;i<rows.length;i++){
+        const r=rows[i];
+        if(!r[0]||!r[0].toString().trim())continue;
+        // Normaliser la valeur levels/mandatory :
+        // Si c'est un nombre entier Excel (ex: 4), on le convertit en string "4"
+        const levelsRaw=(r[7]!==undefined&&r[7]!=='')?r[7].toString().trim():'';
+        const mandatoryRaw=(r[8]!==undefined&&r[8]!=='')?r[8].toString().trim():'';
+        APP.activities.push({id:APP.genId(),
+          nom:(r[0]||'').toString().trim(),
+          description:(r[1]||'').toString().trim(),
+          date:APP.normDateStr(r[2]),
+          slot:(r[3]||'').toString().trim().toUpperCase(),
+          duree:(r[4]||'').toString().trim(),
+          responsables:(r[5]||'').toString().trim(),
+          places:parseInt(r[6])||20,
+          levels:levelsRaw,
+          mandatory:mandatoryRaw
+        });
+        count++;
+      }
+      APP.autoEnrollMandatory();
+      alert('✅ '+count+' activité(s) importée(s) avec succès !');
+      render();
+    }catch(err){alert('Erreur lors de la lecture du fichier Excel : '+err.message);}
+    input.value='';
+  };
+  reader.readAsArrayBuffer(file);
+}
+
+function importStudentsExcel(input){
+  const file=input.files[0];if(!file)return;
+  const reader=new FileReader();
+  reader.onload=e=>{
+    try{
+      const wb=XLSX.read(e.target.result,{type:'array'});
+      const sheet=wb.Sheets[wb.SheetNames[0]];
+      const rows=XLSX.utils.sheet_to_json(sheet,{header:1,defval:''});
+      let count=0;
+      for(let i=1;i<rows.length;i++){
+        const r=rows[i];
+        if(!r[0]||!r[0].toString().trim())continue;
+        const nom=r[0].toString().trim(),prenom=(r[1]||'').toString().trim();
+        APP.students.push({id:APP.genId(),login:APP.genStudentCode(nom||'X',prenom||'X'),pass:APP.genStudentPass(),
+          nom,prenom,dob:APP.normDateStr(r[2]),sexe:(r[3]||'').toString().trim(),classe:(r[4]||'').toString().trim()});
+        count++;
+      }
+      APP.autoEnrollMandatory();alert('✅ '+count+' élève(s) importé(s) ! Téléchargez les codes d\'accès PDF.');render();
+    }catch(e){alert('Erreur lors de la lecture du fichier Excel.');}
+    input.value='';
+  };
+  reader.readAsArrayBuffer(file);
+}
+
+// ============================================================
+//  STUDENT LOGIN
+// ============================================================
+function renderStudentLogin(){
+  const open=APP.isReservationOpen();
+  return`<div class="login-wrap"><div class="login-card">
+  <div class="login-icon" style="background:#3B6D11"><i class="ti ti-users"></i></div>
+  <h2>Espace Élève / Parents</h2>
+  ${!open?`<div class="alert warning"><i class="ti ti-lock"></i>Les réservations sont actuellement <b>fermées</b>. Vous pouvez vous connecter pour consulter vos inscriptions.</div>`:''}
+  <div id="st-login-err" style="display:none" class="alert error"><i class="ti ti-alert-circle"></i> Identifiant ou mot de passe incorrect</div>
+  <div style="margin-bottom:12px"><label>Identifiant (ex: AB1234)</label><input id="st-login" placeholder="AB1234" autocomplete="username"></div>
+  <div style="margin-bottom:1.5rem"><label>Mot de passe</label><input id="st-pass" type="password" placeholder="••••••" autocomplete="current-password" onkeydown="if(event.key==='Enter')doStudentLogin()"></div>
+  <button class="btn primary" style="width:100%;padding:11px;justify-content:center;font-size:15px" onclick="doStudentLogin()"><i class="ti ti-login"></i> Se connecter</button>
+  <button class="btn" style="width:100%;padding:9px;margin-top:8px;justify-content:center" onclick="APP.page='home';render()"><i class="ti ti-arrow-left"></i> Retour</button>
+  <p style="margin-top:1rem;font-size:12px;color:var(--text2);text-align:center">Vos identifiants vous ont été fournis par l'établissement.</p>
+</div></div>`;
+}
+function doStudentLogin(){
+  const login=document.getElementById('st-login').value.trim();
+  const pass=document.getElementById('st-pass').value;
+  const student=APP.students.find(s=>s.login===login&&s.pass===pass);
+  if(student){APP.currentStudent=student;APP.studentLogged=true;APP.page='student';studentView='activities';render();}
+  else document.getElementById('st-login-err').style.display='flex';
+}
+
+// ============================================================
+//  STUDENT PANEL
+// ============================================================
+function renderStudent(){
+  const s=APP.currentStudent;
+  const myBookings=APP.getStudentBookings(s.id);
+  const open=APP.isReservationOpen();
+  return`<div class="app">
+  <div class="header">
+    <div style="display:flex;align-items:center;gap:12px">
+      <div style="width:40px;height:40px;border-radius:50%;background:var(--green-bg);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:16px;color:var(--green-text);flex-shrink:0">${(s.nom[0]||'?').toUpperCase()}${(s.prenom[0]||'?').toUpperCase()}</div>
+      <div><h1 style="font-size:16px">${s.prenom} ${s.nom}</h1><div class="sub">Classe ${s.classe||'—'} · Code : ${s.login}</div></div>
+    </div>
+    <button class="btn sm danger" onclick="APP.page='home';APP.studentLogged=false;APP.currentStudent=null;render()"><i class="ti ti-logout"></i> Déconnexion</button>
+  </div>
+  ${!open?`<div class="alert warning"><i class="ti ti-lock"></i><div><b>Réservations fermées.</b> Vous pouvez consulter vos inscriptions mais pas les modifier.</div></div>`:''}
+  <div class="tabs">
+    <button class="tab ${studentView==='activities'?'active':''}" onclick="studentView='activities';render()"><i class="ti ti-calendar"></i> Activités disponibles</button>
+    <button class="tab ${studentView==='mybookings'?'active':''}" onclick="studentView='mybookings';render()"><i class="ti ti-calendar-check"></i> Mes inscriptions <span style="background:${myBookings.length>0?'rgba(255,255,255,.3)':'var(--border)'};border-radius:20px;padding:0 6px;font-size:11px;margin-left:4px">${myBookings.length}</span></button>
+  </div>
+  ${studentView==='activities'?renderStudentActivities(s):renderStudentMyBookings(s)}
+</div>`;
+}
+
+function renderStudentActivities(s){
+  const grouped=APP.groupActivities();
+  const dates=Object.keys(grouped).sort((a,b)=>APP.parseDate(a)-APP.parseDate(b));
+  if(!dates.length)return`<div class="card"><div class="empty"><i class="ti ti-calendar-off"></i>Aucune activité disponible pour le moment.</div></div>`;
+  return dates.map(date=>`
+    <div class="card">
+      <div class="date-header"><i class="ti ti-calendar"></i>${APP.formatDate(date)}</div>
+      ${Object.keys(grouped[date]).sort().map(slot=>{
+        const acts=grouped[date][slot];
+        const myBookingOnSlot=APP.bookings.find(b=>{
+          if(b.studentId!==s.id)return false;
+          const a=APP.activities.find(x=>x.id===b.activityId);
+          return a&&a.date===date&&APP.slotsOverlap(a.slot,slot);
+        });
+        const myActOnSlot=myBookingOnSlot?APP.activities.find(x=>x.id===myBookingOnSlot.activityId):null;
+        return`<div class="slot-group">
+          <div class="slot-header"><i class="ti ti-clock"></i>${slot}${myActOnSlot?`<span class="badge green" style="margin-left:auto">✓ Inscrit : ${myActOnSlot.nom}</span>`:''}
+          </div>
+          <div class="activities-grid">
+          ${acts.map(a=>{
+            const taken=APP.getBookingsForActivity(a.id).length;
+            const remaining=Math.max(0,a.places-taken);
+            const pct=a.places>0?Math.round(taken/a.places*100):0;
+            const isMine=myBookingOnSlot&&myBookingOnSlot.activityId===a.id;
+            const isMandatory=APP.isMandatoryForStudent(s,a);
+            const check=APP.canStudentBook(s,a);
+            const canBook=APP.isReservationOpen()&&check.ok;
+            return`<div class="activity-card ${isMine?'selected':''} ${isMandatory?'mandatory':''}">
+              <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:6px;margin-bottom:6px">
+                <b style="font-size:14px;line-height:1.3">${a.nom}</b>
+                <div style="display:flex;gap:4px;flex-wrap:wrap;flex-shrink:0">
+                  ${isMandatory?'<span class="badge green" style="font-size:10px">Obligatoire</span>':''}
+                  ${isMine?'<span class="badge green" style="font-size:10px">✓ Inscrit</span>':''}
+                </div>
+              </div>
+              ${a.description?`<p style="font-size:12px;color:var(--text2);margin-bottom:8px;line-height:1.4">${a.description}</p>`:''}
+              <div style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:8px">
+                ${a.responsables?`<span class="pill"><i class="ti ti-user" style="font-size:11px"></i>${a.responsables.replace(/;/g,', ')}</span>`:''}
+                ${a.duree?`<span class="pill"><i class="ti ti-clock" style="font-size:11px"></i>${a.duree}</span>`:''}
+              </div>
+              <div style="display:flex;align-items:center;gap:10px">
+                <div style="flex:1">
+                  <div style="font-size:11px;color:${remaining===0?'var(--red)':remaining<=3?'var(--amber)':'var(--text2)'};margin-bottom:3px">
+                    ${remaining===0?'⚫ Complet':`${remaining} place${remaining>1?'s':''} restante${remaining>1?'s':''} / ${a.places}`}
+                  </div>
+                  <div class="places-bar"><div class="places-fill ${pct>=100?'red':pct>=75?'orange':''}" style="width:${Math.min(pct,100)}%"></div></div>
+                </div>
+                <div>
+                  ${isMine&&!isMandatory&&APP.isReservationOpen()?`<button class="btn sm danger" onclick="cancelBooking('${a.id}')"><i class="ti ti-x"></i> Annuler</button>`:
+                    !isMine&&canBook?`<button class="btn sm primary" onclick="bookActivity('${a.id}')"><i class="ti ti-plus"></i> S'inscrire</button>`:
+                    !isMine&&!check.ok?`<span style="font-size:11px;color:var(--text3)">${check.reason}</span>`:''}
+                </div>
+              </div>
+            </div>`;
+          }).join('')}
+          </div>
+        </div>`;
+      }).join('')}
+    </div>
+  `).join('');
+}
+
+function renderStudentMyBookings(s){
+  const myBookings=APP.getStudentBookings(s.id);
+  if(!myBookings.length)return`<div class="card"><div class="empty"><i class="ti ti-calendar-off"></i>Vous n'avez aucune inscription pour le moment.<br><span style="font-size:13px">Rendez-vous dans l'onglet "Activités disponibles".</span></div></div>`;
+  const byDate={};
+  for(const b of myBookings){
+    const a=APP.activities.find(x=>x.id===b.activityId);if(!a)continue;
+    if(!byDate[a.date])byDate[a.date]=[];
+    byDate[a.date].push({b,a});
+  }
+  const dates=Object.keys(byDate).sort((x,y)=>APP.parseDate(x)-APP.parseDate(y));
+  return`<div class="card">
+    <div class="section-title"><span>Mes inscriptions (${myBookings.length})</span></div>
+    ${dates.map(date=>`
+      <div style="margin-bottom:1.25rem">
+        <div class="date-header"><i class="ti ti-calendar"></i>${APP.formatDate(date)}</div>
+        ${byDate[date].sort((x,y)=>x.a.slot.localeCompare(y.a.slot)).map(({b,a})=>{
+          const isMandatory=APP.isMandatoryForStudent(s,a);
+          return`<div class="my-booking">
+            <div class="booking-info" style="flex:1">
+              <div class="act-name">${a.nom} ${isMandatory?'<span class="badge green" style="font-size:10px">Obligatoire</span>':''}</div>
+              <div class="act-meta"><i class="ti ti-clock" style="font-size:11px"></i> ${a.slot}${a.responsables?` · <i class="ti ti-user" style="font-size:11px"></i> ${a.responsables.replace(/;/g,', ')}`:''}</div>
+            </div>
+            ${!isMandatory&&APP.isReservationOpen()?`<button class="btn sm danger" onclick="cancelBooking('${a.id}')"><i class="ti ti-x"></i> Annuler</button>`:''}
+          </div>`;
+        }).join('')}
+      </div>
+    `).join('')}
+  </div>`;
+}
+
+function bookActivity(actId){
+  const s=APP.currentStudent;
+  const act=APP.activities.find(a=>a.id===actId);if(!act)return;
+  const check=APP.canStudentBook(s,act);
+  if(!check.ok){alert('⚠️ '+check.reason);return;}
+  APP.bookings.push({id:APP.genId(),studentId:s.id,activityId:actId,date:act.date,slot:act.slot});
+  render();
+}
+function cancelBooking(actId){
+  const s=APP.currentStudent;
+  if(!confirm('Annuler cette inscription ?'))return;
+  APP.bookings=APP.bookings.filter(b=>!(b.studentId===s.id&&b.activityId===actId));
+  render();
+}
+
+// ============================================================
+//  INIT
+// ============================================================
+render();
+</script>
+</body>
+</html>
